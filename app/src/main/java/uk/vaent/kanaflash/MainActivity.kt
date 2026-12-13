@@ -21,6 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import kotlinx.serialization.Serializable
+import uk.vaent.kanaflash.config.FlashCardOptions
 import uk.vaent.kanaflash.kana.Hiragana
 import uk.vaent.kanaflash.kana.Katakana
 import uk.vaent.kanaflash.layout.GojuonTable
@@ -46,21 +51,37 @@ fun VerticalPreview() {
     MainApp()
 }
 
-enum class View {
-    HOME,
-    FLASH_CARDS
-}
+@Serializable
+object Intro
+@Serializable
+object FlashCardsSetup
+@Serializable
+object FlashCards
 
 @Composable
 fun MainApp(modifier: Modifier = Modifier) {
-    val (view, setView) = remember { mutableStateOf(View.HOME) }
     KanaFlashTheme {
         Surface(color = MaterialTheme.colorScheme.surface) {
-            if (view == View.HOME) {
-                HomeScreen(showFlashCards = { setView(View.FLASH_CARDS) })
-            }
-            else if (view == View.FLASH_CARDS) {
-                FlashCards(showHomeScreen = { setView(View.HOME) })
+            val flashCardOptions = remember { mutableStateOf(FlashCardOptions()) }
+            val navController = rememberNavController()
+            NavHost(navController = navController, startDestination = Intro) {
+                composable<Intro> {
+                    HomeScreen { navController.navigate(FlashCardsSetup) }
+                }
+                composable<FlashCardsSetup> {
+                    FlashCardOptionsScreen(
+                        flashCardOptions,
+                        { navController.navigate(FlashCards) },
+                        { navController.navigate(Intro) }
+                    )
+                }
+                composable<FlashCards> {
+                    FlashCardsScreen(
+                        flashCardOptions,
+                        { navController.navigate(FlashCardsSetup) },
+                        { navController.navigate(Intro) }
+                    )
+                }
             }
         }
     }
