@@ -5,21 +5,21 @@ plugins {
 }
 
 val versionMajor = 0
-val versionMinor = 1
+val versionMinor = 2
 val versionPatch = 0
 
 android {
     namespace = "uk.vaent.kanaflash"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
+        version = release(37) {
+            minorApiLevel = 2
         }
     }
 
     defaultConfig {
         applicationId = "uk.vaent.kanaflash"
-        minSdk = 23
-        targetSdk = 36
+        minSdk = 24
+        targetSdk = 37
         versionCode = 1
         versionName = "${versionMajor}.${versionMinor}.${versionPatch}"
 
