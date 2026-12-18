@@ -47,3 +47,21 @@ class DakuonTest(private val seion: Seion, private val expectedDakuon: List<Kana
         assertEquals(expectedDakuon, outputDakuon)
     }
 }
+
+@RunWith(Parameterized::class)
+class HandakuonTest(private val seion: Seion, private val expectedHandakuon: List<Kana>) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun seion() = listOf(
+            arrayOf(Hiragana, "ぱぴぷぺぽ".map { KanaImpl(it) }),
+            arrayOf(Katakana, "パピプペポ".map { KanaImpl(it) })
+        )
+    }
+
+    @Test
+    fun `getDakuon supplies exactly the expected handakuon`() {
+        val outputHandakuon = seion.getHandakuon()
+        assertEquals(expectedHandakuon, outputHandakuon)
+    }
+}

@@ -35,6 +35,15 @@ interface Seion {
                 else KanaImpl(char)
             }
     }
+
+    fun getHandakuon(): List<Kana> {
+        return haGyo.getAllKana().map {
+                // take advantage of Unicode mapping: all handakuon are two places after their regular kana
+                val char = it?.value?.get(0)?.plus(2)
+                if (char === null) throw NullPointerException("null value encountered for non-nullable kana")
+                else KanaImpl(char)
+            }
+    }
 }
 
 object Hiragana : Seion {
