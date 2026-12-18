@@ -20,6 +20,7 @@ import uk.vaent.kanaflash.config.FlashCardOptions
 import uk.vaent.kanaflash.kana.Hiragana
 import uk.vaent.kanaflash.kana.Kana
 import uk.vaent.kanaflash.kana.Katakana
+import uk.vaent.kanaflash.kana.Seion
 
 @Composable
 fun FlashCardsScreen(
@@ -27,10 +28,10 @@ fun FlashCardsScreen(
     showOptions: () -> Unit,
     showHomeScreen: () -> Unit
 ) {
-    val (hiragana, katakana, printed, calligraphic, includeObsolete) = options.value
+    val (hiragana, katakana, printed, calligraphic, includeDakuon, includeHandakuon, includeObsolete) = options.value
 
     val selectedKanaName = getSelectedKanaName(hiragana, katakana)
-    val candidateKana = getCandidateKana(hiragana, katakana, includeObsolete)
+    val candidateKana = getCandidateKana(hiragana, katakana, includeObsolete, includeDakuon, includeHandakuon)
     val fontFamily = getFontFamilyPicker(printed, calligraphic)
 
     val currentKanaString = rememberSaveable { mutableStateOf(candidateKana.random().value) }
@@ -75,11 +76,20 @@ private fun getSelectedKanaName(hiragana: Boolean, katakana: Boolean): String? =
 private fun getCandidateKana(
     hiragana: Boolean,
     katakana: Boolean,
-    includeObsolete: Boolean
-): List<Kana> =
-    if (hiragana && !katakana) Hiragana.getAllKana(includeObsolete)
-    else if (katakana && !hiragana) Katakana.getAllKana(includeObsolete)
-    else Hiragana.getAllKana(includeObsolete).plus(Katakana.getAllKana(includeObsolete))
+    includeObsolete: Boolean,
+    includeDakuon: Boolean,
+    includeHandakuon: Boolean
+): List<Kana> {
+    val candidateKana = mutableListOf<Kana>()
+    fun addKanaFor(seion: Seion) {
+        candidateKana.addAll(seion.getAllKana(includeObsolete))
+        if (includeDakuon) candidateKana.addAll(seion.getDakuon())
+        if (includeHandakuon) candidateKana.addAll(seion.getHandakuon())
+    }
+    if (hiragana) addKanaFor(Hiragana)
+    if (katakana) addKanaFor(Katakana)
+    return candidateKana
+}
 
 private fun getFontFamilyPicker(printed: Boolean, calligraphic: Boolean): () -> FontFamily =
     if (printed && !calligraphic) ({ FontFamily.SansSerif })

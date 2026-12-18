@@ -1,6 +1,5 @@
 package uk.vaent.kanaflash
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -20,11 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uk.vaent.kanaflash.config.FlashCardOptions
 import uk.vaent.kanaflash.ui.component.CheckboxGroup
-import uk.vaent.kanaflash.ui.component.YesNoRadio
 import kotlin.reflect.KProperty1
 
 @Composable
@@ -48,7 +44,7 @@ fun FlashCardOptionsScreen(
 
         TextOptions(options.value) { getPropertySetter(it) }
         Spacer(Modifier.height(20.dp))
-        ObsoleteKanaOption(options.value) { getPropertySetter(it) }
+        CharacterSubsetOptions(options.value) { getPropertySetter(it) }
 
         StartPlayingButton(options, isCharsetValid, isStyleValid, showFlashCards)
         PaddedButton("Back to home screen", showHomeScreen)
@@ -94,23 +90,28 @@ fun OptionCheckboxes(
 }
 
 @Composable
-private fun ObsoleteKanaOption(
+private fun CharacterSubsetOptions(
     options: FlashCardOptions,
     getPropertySetter: (KProperty1<FlashCardOptions, Boolean>) -> (Boolean) -> Unit
 ) {
     Row(
-        Modifier
-            .border(Dp.Hairline, MaterialTheme.colorScheme.onSurface)
-            .padding(20.dp)
-            .fillMaxWidth(0.8f),
         horizontalArrangement = Arrangement.Center
     ) {
-        YesNoRadio(
+        CheckboxGroup(
             options,
+            "Select additional variants to include",
+            FlashCardOptions::includeDakuon,
+            FlashCardOptions::includeHandakuon,
             FlashCardOptions::includeObsolete,
-            "Include obsolete kana?",
-            getPropertySetter(FlashCardOptions::includeObsolete)
-        )
+            labelSupplier = {
+                when (it) {
+                    FlashCardOptions::includeDakuon -> "Dakuon (が,ざ,だ,ば etc)"
+                    FlashCardOptions::includeHandakuon -> "Handakuon (ぱ,ぴ,ぷ,ぺ,ぽ)"
+                    FlashCardOptions::includeObsolete -> "Obsolete kana (ゐ,ゑ)"
+                    else -> throw RuntimeException("Encountered an unexpected option!")
+                }
+            }
+        ) { getPropertySetter(it) }
     }
 }
 

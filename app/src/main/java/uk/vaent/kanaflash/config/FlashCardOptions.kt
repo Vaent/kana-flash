@@ -7,6 +7,8 @@ data class FlashCardOptions(
     val katakana: Boolean = true,
     val printed: Boolean = true,
     val calligraphic: Boolean = true,
+    val includeDakuon: Boolean = true,
+    val includeHandakuon: Boolean = true,
     val includeObsolete: Boolean = true
 ) {
     fun replace(property: KProperty1<FlashCardOptions, Boolean>, value: Boolean): FlashCardOptions {
@@ -15,6 +17,8 @@ data class FlashCardOptions(
             FlashCardOptions::katakana -> this.copy(katakana = value)
             FlashCardOptions::printed -> this.copy(printed = value)
             FlashCardOptions::calligraphic -> this.copy(calligraphic = value)
+            FlashCardOptions::includeDakuon -> this.copy(includeDakuon = value)
+            FlashCardOptions::includeHandakuon -> this.copy(includeHandakuon = value)
             FlashCardOptions::includeObsolete -> this.copy(includeObsolete = value)
             else -> throw IllegalArgumentException("Invalid property specified")
         }
