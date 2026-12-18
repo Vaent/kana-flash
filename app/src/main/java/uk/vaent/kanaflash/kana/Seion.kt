@@ -24,6 +24,17 @@ interface Seion {
             .filter { includeObsolete || (it != waGyo.iDan && it != waGyo.eDan) }
             .plus(hatsuon)
     }
+
+    fun getDakuon(): List<Kana> {
+        return arrayOf(kaGyo, saGyo, taGyo, haGyo)
+            .flatMap(Gyo::getAllKana)
+            .map {
+                // take advantage of Unicode mapping: all dakuon immediately follow their regular kana
+                val char = it?.value?.get(0)?.plus(1)
+                if (char === null) throw NullPointerException("null value encountered for non-nullable kana")
+                else KanaImpl(char)
+            }
+    }
 }
 
 object Hiragana : Seion {
