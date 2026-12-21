@@ -1,11 +1,18 @@
 package uk.vaent.kanaflash
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -13,7 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import uk.vaent.kanaflash.config.FlashCardOptions
@@ -41,7 +50,21 @@ fun FlashCardsScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(currentKanaString.value, fontSize = 60.em, fontFamily = fontFamily())
+        Text(
+            currentKanaString.value,
+            Modifier
+                .border(
+                    Dp.Hairline,
+                    MaterialTheme.colorScheme.onSurface,
+                    RoundedCornerShape(10.dp)
+                )
+                .height(280.dp)
+                .width(280.dp)
+                .padding(50.dp, 0.dp)
+            ,
+            fontSize = 40.em,
+            fontFamily = fontFamily()
+        )
         NextKanaButton(selectedKanaName) { getNextKana(candidateKana, currentKanaString) }
         Row(Modifier.padding(20.dp)) {
             Button(onClick = { showOptions() }) {
