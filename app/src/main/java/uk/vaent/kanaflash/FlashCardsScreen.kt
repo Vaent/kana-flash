@@ -1,19 +1,20 @@
 package uk.vaent.kanaflash
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,31 +48,37 @@ fun FlashCardsScreen(
     val fontFamily = getFontFamilyPicker(printed, calligraphic)
 
     val currentKanaString = rememberSaveable { mutableStateOf(candidateKana.random().value) }
+    val kanaVisibilityState = MutableTransitionState(false).apply { targetState = true }
 
     Column(
         Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            Modifier
-                .size(240.dp)
-                .border(
-                    Dp.Hairline,
-                    MaterialTheme.colorScheme.onSurface,
-                    RoundedCornerShape(10.dp)
-                )
-            ,
-            Alignment.Center
+        AnimatedVisibility(
+            kanaVisibilityState,
+            enter = slideInHorizontally(initialOffsetX = { it * 2 }) + fadeIn(),
+            exit = slideOutHorizontally(targetOffsetX = { -it * 2 }) + fadeOut()
         ) {
-            Text(
-                currentKanaString.value,
-                Modifier.offset(y = (-20).dp),
-                fontSize = 40.em,
-                fontFamily = fontFamily()
-            )
+            Box(
+                Modifier
+                    .size(240.dp)
+                    .border(
+                        Dp.Hairline,
+                        MaterialTheme.colorScheme.onSurface,
+                        RoundedCornerShape(10.dp)
+                    ),
+                Alignment.Center
+            ) {
+                Text(
+                    currentKanaString.value,
+                    Modifier.offset(y = (-20).dp),
+                    fontSize = 40.em,
+                    fontFamily = fontFamily()
+                )
+            }
         }
-        NextKanaButton(selectedKanaName) { getNextKana(candidateKana, currentKanaString) }
+        NextKanaButton(selectedKanaName) { getNextKana(candidateKana, currentKanaString, kanaVisibilityState) }
         Row(Modifier.padding(20.dp)) {
             Button(onClick = { showOptions() }) {
                 Text("Back to options")
@@ -126,8 +132,13 @@ private fun getFontFamilyPicker(printed: Boolean, calligraphic: Boolean): () -> 
     else if (calligraphic && !printed) ({ FontFamily.Serif })
     else ({ arrayOf(FontFamily.Serif, FontFamily.SansSerif).random() })
 
-private fun getNextKana(candidateKana: List<Kana>, currentKanaString: MutableState<String>) {
+private fun getNextKana(
+    candidateKana: List<Kana>,
+    currentKanaString: MutableState<String>,
+    kanaVisibilityState: MutableTransitionState<Boolean>
+) {
     var nextKana = candidateKana.random()
     while (nextKana.value == currentKanaString.value) nextKana = candidateKana.random()
+    kanaVisibilityState.targetState = false
     currentKanaString.value = nextKana.value
 }
