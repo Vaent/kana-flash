@@ -54,12 +54,11 @@ fun FlashCardsScreen(
 ) {
     val (hiragana, katakana, printed, calligraphic, includeDakuon, includeHandakuon, includeObsolete) = options.value
 
-    val selectedKanaName = getSelectedKanaName(hiragana, katakana)
     val candidateKana = getCandidateKana(hiragana, katakana, includeObsolete, includeDakuon, includeHandakuon)
-    val fontFamily = getFontFamilyPicker(printed, calligraphic)
+    val selectFontFamily = getFontFamilyPicker(printed, calligraphic)
 
-    val currentKanaString = rememberSaveable { mutableStateListOf(
-        KanaWithVisibility(candidateKana.random().value, fontFamily())
+    val selectedKanaList = rememberSaveable { mutableStateListOf(
+        KanaWithVisibility(candidateKana.random().value, selectFontFamily())
     ) }
 
     Column(
@@ -71,35 +70,11 @@ fun FlashCardsScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
         ) {
-            items(currentKanaString) { kana ->
-                AnimatedVisibility(
-                    kana.visibilityState,
-                    enter = slideInHorizontally(initialOffsetX = { it })
-                            + expandHorizontally(clip = false, expandFrom = Alignment.Start),
-                    exit = slideOutHorizontally(targetOffsetX = { -it })
-                            + shrinkHorizontally(clip = false, shrinkTowards = Alignment.End)
-                ) {
-                    Box(
-                        Modifier
-                            .size(240.dp)
-                            .border(
-                                Dp.Hairline,
-                                MaterialTheme.colorScheme.onSurface,
-                                RoundedCornerShape(10.dp)
-                            ),
-                        Alignment.Center
-                    ) {
-                        Text(
-                            kana.kanaString,
-                            Modifier.offset(y = (-20).dp),
-                            fontSize = 40.em,
-                            fontFamily = kana.fontFamily
-                        )
-                    }
-                }
-            }
+            items(selectedKanaList) { KanaCard(it) }
         }
-        NextKanaButton(selectedKanaName) { getNextKana(candidateKana, currentKanaString, fontFamily) }
+        NextKanaButton(getHiraganaKatakanaLabel(hiragana, katakana)) {
+            getNextKana(candidateKana, selectedKanaList, selectFontFamily)
+        }
         Row(Modifier.padding(20.dp)) {
             Button(onClick = { showOptions() }) {
                 Text("Back to options")
@@ -114,18 +89,47 @@ fun FlashCardsScreen(
 }
 
 @Composable
-private fun NextKanaButton(
-    selectedKanaName: String?,
-    nextKanaPicker: () -> Unit
-) {
-    Row(Modifier.padding(20.dp)) {
-        Button(onClick = nextKanaPicker) {
-            Text("Show another $selectedKanaName")
+private fun KanaCard(kana: KanaWithVisibility) {
+    AnimatedVisibility(
+        kana.visibilityState,
+        enter = slideInHorizontally(initialOffsetX = { it })
+                + expandHorizontally(clip = false, expandFrom = Alignment.Start),
+        exit = slideOutHorizontally(targetOffsetX = { -it })
+                + shrinkHorizontally(clip = false, shrinkTowards = Alignment.End)
+    ) {
+        Box(
+            Modifier
+                .size(240.dp)
+                .border(
+                    Dp.Hairline,
+                    MaterialTheme.colorScheme.onSurface,
+                    RoundedCornerShape(10.dp)
+                ),
+            Alignment.Center
+        ) {
+            Text(
+                kana.kanaString,
+                Modifier.offset(y = (-20).dp),
+                fontSize = 40.em,
+                fontFamily = kana.fontFamily
+            )
         }
     }
 }
 
-private fun getSelectedKanaName(hiragana: Boolean, katakana: Boolean): String? =
+@Composable
+private fun NextKanaButton(
+    hiraganaKatakanaLabel: String,
+    nextKanaPicker: () -> Unit
+) {
+    Row(Modifier.padding(20.dp)) {
+        Button(onClick = nextKanaPicker) {
+            Text("Show another $hiraganaKatakanaLabel")
+        }
+    }
+}
+
+private fun getHiraganaKatakanaLabel(hiragana: Boolean, katakana: Boolean): String =
     if (hiragana && !katakana) Hiragana.javaClass.simpleName
     else if (katakana && !hiragana) Katakana.javaClass.simpleName
     else "${Hiragana.javaClass.simpleName}/${Katakana.javaClass.simpleName}"
@@ -155,11 +159,11 @@ private fun getFontFamilyPicker(printed: Boolean, calligraphic: Boolean): () -> 
 
 private fun getNextKana(
     candidateKana: List<Kana>,
-    currentKanaString: SnapshotStateList<KanaWithVisibility>,
-    fontFamily: () -> FontFamily
+    selectedKanaList: SnapshotStateList<KanaWithVisibility>,
+    selectFontFamily: () -> FontFamily
 ) {
     var nextKana = candidateKana.random()
-    while (nextKana.value == currentKanaString.last().kanaString) nextKana = candidateKana.random()
-    currentKanaString.last().visibilityState.targetState = false
-    currentKanaString.add(KanaWithVisibility(nextKana.value, fontFamily()))
+    while (nextKana.value == selectedKanaList.last().kanaString) nextKana = candidateKana.random()
+    selectedKanaList.last().visibilityState.targetState = false
+    selectedKanaList.add(KanaWithVisibility(nextKana.value, selectFontFamily()))
 }
